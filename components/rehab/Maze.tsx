@@ -5,6 +5,7 @@ import { playSound } from "@/lib/sounds";
 import { shuffle } from "@/lib/gameData";
 import { C, CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -14,6 +15,7 @@ interface Props {
 
 export default function Maze({ difficulty, onComplete, catId = "rehab" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.rehab;
+  const isMobile = useIsMobile();
   const config: Record<string, { size: number }> = { easy: { size: 5 }, medium: { size: 7 }, hard: { size: 9 } };
   const mazeSize = config[difficulty].size;
   const [maze, setMaze] = useState<number[][]>([]);
@@ -66,7 +68,9 @@ export default function Maze({ difficulty, onComplete, catId = "rehab" }: Props)
 
   const isOnPath = (r: number, c: number) => path.some(([pr, pc]) => pr === r && pc === c);
   const isHead = (r: number, c: number) => { const last = path[path.length - 1]; return last?.[0] === r && last?.[1] === c; };
-  const cellSize = mazeSize <= 5 ? 80 : mazeSize <= 7 ? 60 : 48;
+  const cellSize = isMobile
+    ? (mazeSize <= 5 ? 56 : mazeSize <= 7 ? 42 : 34)
+    : (mazeSize <= 5 ? 80 : mazeSize <= 7 ? 60 : 48);
 
   if (done) return <ScoreResult score={calcScore(moves)} accentColor={ct.accent} pastelColor={ct.pastel} />;
 

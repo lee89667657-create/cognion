@@ -6,6 +6,7 @@ import { shuffle, PICTURE_PAIRS } from "@/lib/gameData";
 import { C, CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
 import ComboPopup from "@/components/common/ComboPopup";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -15,6 +16,7 @@ interface Props {
 
 export default function PictureMatch({ difficulty, onComplete, catId = "cognitive" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.cognitive;
+  const isMobile = useIsMobile();
   const config: Record<string, { pairs: number }> = { easy: { pairs: 4 }, medium: { pairs: 6 }, hard: { pairs: 8 } };
   const pairCount = config[difficulty].pairs;
   const [cards, setCards] = useState<{ id: string; emoji: string; label: string; uid: string }[]>([]);
@@ -63,7 +65,7 @@ export default function PictureMatch({ difficulty, onComplete, catId = "cognitiv
 
   if (done) return <ScoreResult score={Math.max(0, 100 - (moves - pairCount) * 5)} accentColor={ct.accent} pastelColor={ct.pastel} />;
 
-  const cardSize = pairCount <= 4 ? 100 : 90;
+  const cardSize = isMobile ? (pairCount <= 4 ? 70 : 60) : (pairCount <= 4 ? 100 : 90);
 
   return (
     <div style={{ padding: 20 }}>
@@ -73,7 +75,7 @@ export default function PictureMatch({ difficulty, onComplete, catId = "cognitiv
         <span>매칭: <strong style={{ color: ct.accent }}>{matched.length}/{pairCount}</strong></span>
         {combo >= 2 && <span style={{ color: "#FF9F43", fontWeight: 700 }}>🔥 {combo}콤보</span>}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(4, ${cardSize}px)`, gap: 12, margin: "0 auto", width: "fit-content" }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${isMobile ? 3 : 4}, ${cardSize}px)`, gap: isMobile ? 8 : 12, margin: "0 auto", width: "fit-content" }}>
         {cards.map((card, i) => {
           const show = flipped.includes(i) || matched.includes(card.id);
           return (
@@ -81,7 +83,7 @@ export default function PictureMatch({ difficulty, onComplete, catId = "cognitiv
               width: cardSize, height: cardSize, borderRadius: 16,
               cursor: show ? "default" : "pointer",
               display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-              fontSize: show ? 40 : 30,
+              fontSize: show ? (isMobile ? 28 : 40) : (isMobile ? 22 : 30),
               background: matched.includes(card.id) ? ct.cardBg : show ? "#fff" : ct.accent,
               color: show ? "#1A1A1A" : "#fff",
               border: `2px solid ${matched.includes(card.id) ? ct.pastel : "transparent"}`,

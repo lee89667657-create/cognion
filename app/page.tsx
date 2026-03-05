@@ -6,6 +6,7 @@ import { getAudioCtx } from "@/lib/sounds";
 import { getStars } from "@/lib/scoring";
 import { C, CAT_THEMES } from "@/lib/colors";
 import { PROGRAM_CATEGORIES } from "@/lib/gameData";
+import { useIsMobile } from "@/lib/useIsMobile";
 import Header from "@/components/common/Header";
 import DifficultyBar from "@/components/common/DifficultyBar";
 import SpotDifference from "@/components/rehab/SpotDifference";
@@ -92,6 +93,7 @@ export default function Home() {
     }
   };
 
+  const isMobile = useIsMobile();
   const programInfo = PROGRAM_CATEGORIES.flatMap(c => c.programs).find(p => p.id === selectedProgram);
   const catInfo = PROGRAM_CATEGORIES.find(c => c.id === selectedCategory);
   const showHeader = screen !== "landing";
@@ -118,16 +120,16 @@ export default function Home() {
         }}>
           {/* 로고 */}
           <div style={{ animation: "bounceIn 0.6s ease-out" }}>
-            <div style={{ fontSize: 88, marginBottom: 4, filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.1))" }}>🧩</div>
-            <div style={{ fontSize: 44, fontWeight: 900, color: C.primary, letterSpacing: -1 }}>인지온</div>
-            <div style={{ fontSize: 20, fontWeight: 600, color: TEXT_MID, marginTop: 2, letterSpacing: 3 }}>認知ON</div>
+            <div style={{ fontSize: isMobile ? 64 : 88, marginBottom: 4, filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.1))" }}>🧩</div>
+            <div style={{ fontSize: isMobile ? 32 : 44, fontWeight: 900, color: C.primary, letterSpacing: -1 }}>인지온</div>
+            <div style={{ fontSize: isMobile ? 16 : 20, fontWeight: 600, color: TEXT_MID, marginTop: 2, letterSpacing: 3 }}>認知ON</div>
           </div>
 
           {/* 슬로건 */}
-          <div style={{ fontSize: 24, fontWeight: 700, color: TEXT_DARK, marginTop: 28, animation: "fadeInUp 0.5s ease-out 0.2s both" }}>
+          <div style={{ fontSize: isMobile ? 20 : 24, fontWeight: 700, color: TEXT_DARK, marginTop: isMobile ? 20 : 28, animation: "fadeInUp 0.5s ease-out 0.2s both" }}>
             인지를 켜다
           </div>
-          <div style={{ fontSize: 18, color: TEXT_MID, marginTop: 6, animation: "fadeInUp 0.5s ease-out 0.3s both" }}>
+          <div style={{ fontSize: isMobile ? 15 : 18, color: TEXT_MID, marginTop: 6, animation: "fadeInUp 0.5s ease-out 0.3s both" }}>
             재활병원 인지재활 프로그램
           </div>
 
@@ -212,8 +214,8 @@ export default function Home() {
           padding: "20px 16px",
           overflow: "hidden",
         }}>
-          <div style={{ textAlign: "center", marginBottom: 16, flexShrink: 0 }}>
-            <div style={{ fontSize: 28, fontWeight: 800, color: TEXT_DARK }}>
+          <div style={{ textAlign: "center", marginBottom: isMobile ? 10 : 16, flexShrink: 0 }}>
+            <div style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, color: TEXT_DARK }}>
               {patientName ? `${patientName}님, 무엇을 할까요?` : "무엇을 할까요?"}
             </div>
             {totalStars > 0 && (
@@ -246,9 +248,9 @@ export default function Home() {
                   onTouchStart={e => e.currentTarget.style.transform = "scale(0.98)"}
                   onTouchEnd={e => e.currentTarget.style.transform = "scale(1)"}
                 >
-                  <div style={{ fontSize: 60 }}>{cat.icon}</div>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: cs.text, marginTop: 8 }}>{cat.name}</div>
-                  <div style={{ fontSize: 18, color: cs.text, opacity: 0.7, marginTop: 4, fontWeight: 500 }}>{cat.desc}</div>
+                  <div style={{ fontSize: isMobile ? 40 : 60 }}>{cat.icon}</div>
+                  <div style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, color: cs.text, marginTop: isMobile ? 4 : 8 }}>{cat.name}</div>
+                  <div style={{ fontSize: isMobile ? 14 : 18, color: cs.text, opacity: 0.7, marginTop: 4, fontWeight: 500 }}>{cat.desc}</div>
                   <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                     <span style={{
                       fontSize: 15, fontWeight: 700, color: cs.text,
@@ -311,7 +313,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: isMobile ? 12 : 16 }}>
             {catInfo.programs.map((prog, idx) => {
               const isComing = prog.id.startsWith("coming");
               return (
@@ -319,7 +321,7 @@ export default function Home() {
                   key={prog.id}
                   onClick={() => startProgram(prog.id)}
                   style={{
-                    height: 160, background: isComing ? "#F5F5F5" : pcs.bg,
+                    height: isMobile ? 120 : 160, background: isComing ? "#F5F5F5" : pcs.bg,
                     borderRadius: 20, padding: "20px 16px",
                     cursor: isComing ? "default" : "pointer",
                     boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
@@ -335,8 +337,8 @@ export default function Home() {
                   onTouchStart={e => { if (!isComing) { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,0.12)"; } }}
                   onTouchEnd={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.06)"; }}
                 >
-                  <div style={{ fontSize: 50, marginBottom: 8 }}>{prog.icon}</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: isComing ? "#BDBDBD" : pcs.textDark }}>{prog.name}</div>
+                  <div style={{ fontSize: isMobile ? 36 : 50, marginBottom: isMobile ? 4 : 8 }}>{prog.icon}</div>
+                  <div style={{ fontSize: isMobile ? 17 : 20, fontWeight: 700, color: isComing ? "#BDBDBD" : pcs.textDark }}>{prog.name}</div>
                   <div style={{ fontSize: 14, color: isComing ? "#BDBDBD" : TEXT_MID, marginTop: 4, lineHeight: 1.4 }}>{prog.desc}</div>
                   {isComing && (
                     <div style={{
@@ -361,29 +363,30 @@ export default function Home() {
           {/* 카테고리 색상 상단 바 */}
           <div style={{ height: 4, background: ct.accent }} />
 
-          <div style={{ padding: "16px 20px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <div style={{ padding: isMobile ? "12px 10px" : "16px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 12, marginBottom: isMobile ? 10 : 16, flexWrap: "wrap" }}>
               <button
                 onClick={() => { playSound("tap"); setScreen("programs"); }}
                 style={{
-                  minWidth: 50, minHeight: 50, padding: "0 16px", borderRadius: 14,
+                  minWidth: isMobile ? 44 : 50, minHeight: isMobile ? 44 : 50, padding: isMobile ? "0 10px" : "0 16px", borderRadius: 14,
                   border: `2px solid ${ct.accent}`, background: "#fff",
                   cursor: "pointer", flexShrink: 0,
                   display: "flex", alignItems: "center", gap: 6,
-                  fontSize: 18, fontWeight: 700, color: ct.accent,
+                  fontSize: isMobile ? 15 : 18, fontWeight: 700, color: ct.accent,
                 }}
-              ><span style={{ fontSize: 24 }}>←</span> 돌아가기</button>
-              <span style={{ fontSize: 30 }}>{programInfo.icon}</span>
-              <span style={{ fontSize: 22, fontWeight: 800, color: ct.textDark }}>{programInfo.name}</span>
-              {catInfo && <span style={{ fontSize: 14, padding: "5px 14px", borderRadius: 8, background: ct.cardBg, color: ct.accent, fontWeight: 700 }}>{catInfo.name}</span>}
+              ><span style={{ fontSize: isMobile ? 20 : 24 }}>←</span>{!isMobile && " 돌아가기"}</button>
+              <span style={{ fontSize: isMobile ? 24 : 30 }}>{programInfo.icon}</span>
+              <span style={{ fontSize: isMobile ? 18 : 22, fontWeight: 800, color: ct.textDark }}>{programInfo.name}</span>
+              {catInfo && !isMobile && <span style={{ fontSize: 14, padding: "5px 14px", borderRadius: 8, background: ct.cardBg, color: ct.accent, fontWeight: 700 }}>{catInfo.name}</span>}
             </div>
             <DifficultyBar difficulty={difficulty} setDifficulty={setDifficulty} resetGame={() => setGameKey(k => k + 1)}
               accentColor={ct.accent}
               levels={selectedProgram === "omok" ? { easy: "9×9", medium: "13×13", hard: "15×15" } : selectedProgram === "match3" ? { easy: "90초", medium: "75초", hard: "60초" } : undefined} />
             <div style={{
-              background: "#fff", borderRadius: 20, overflow: "hidden",
+              background: "#fff", borderRadius: isMobile ? 14 : 20, overflowX: "auto",
               border: `2px solid ${ct.pastel}`,
               boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+              touchAction: "none", WebkitTouchCallout: "none",
             }}>{renderGame()}</div>
             <div style={{ textAlign: "center", marginTop: 16 }}>
               <button onClick={() => setGameKey(k => k + 1)} style={{

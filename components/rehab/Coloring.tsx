@@ -5,6 +5,7 @@ import { playSound } from "@/lib/sounds";
 import { C, CAT_THEMES } from "@/lib/colors";
 import { PIXEL_DESIGNS } from "@/lib/pixelDesigns";
 import ScoreResult from "@/components/common/ScoreResult";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -14,6 +15,7 @@ interface Props {
 
 export default function Coloring({ difficulty, onComplete, catId = "rehab" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.rehab;
+  const isMobile = useIsMobile();
   const pool = PIXEL_DESIGNS[difficulty] || PIXEL_DESIGNS.easy;
 
   const [designIdx, setDesignIdx] = useState(0);
@@ -85,7 +87,9 @@ export default function Coloring({ difficulty, onComplete, catId = "rehab" }: Pr
 
   const rows = design.grid.length;
   const cols = design.grid[0].length;
-  const cellSize = rows <= 8 ? 60 : rows <= 10 ? 48 : 40;
+  const cellSize = isMobile
+    ? (rows <= 8 ? 38 : rows <= 10 ? 32 : 26)
+    : (rows <= 8 ? 60 : rows <= 10 ? 48 : 40);
 
   if (done) {
     return (
@@ -136,7 +140,7 @@ export default function Coloring({ difficulty, onComplete, catId = "rehab" }: Pr
           const isSelected = selectedColor === colorIdx;
           return (
             <div key={colorIdx} onClick={() => { setSelectedColor(colorIdx); playSound("tap"); }} style={{
-              width: 60, height: 60, borderRadius: 14, background: color, cursor: "pointer",
+              width: isMobile ? 44 : 60, height: isMobile ? 44 : 60, borderRadius: 14, background: color, cursor: "pointer",
               border: isSelected ? `4px solid ${C.text}` : "4px solid transparent",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 22, fontWeight: 800, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.5)",

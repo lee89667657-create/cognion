@@ -12,6 +12,10 @@ body {
   font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
 }
 
 * {
@@ -21,6 +25,11 @@ body {
 
 button:hover {
   opacity: 0.88;
+}
+
+@media (max-width: 767px) {
+  body { font-size: 14px; }
+  input { font-size: 16px !important; }
 }
 
 @keyframes fadeInUp {

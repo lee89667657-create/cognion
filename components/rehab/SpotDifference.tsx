@@ -6,6 +6,7 @@ import { shuffle, EMOJI_SETS } from "@/lib/gameData";
 import { C, CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
 import ComboPopup from "@/components/common/ComboPopup";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -15,6 +16,7 @@ interface Props {
 
 export default function SpotDifference({ difficulty, onComplete, catId = "rehab" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.rehab;
+  const isMobile = useIsMobile();
   const config: Record<string, { size: number; diffs: number }> = { easy: { size: 3, diffs: 2 }, medium: { size: 4, diffs: 3 }, hard: { size: 4, diffs: 4 } };
   const { size, diffs } = config[difficulty];
   const total = size * size;
@@ -34,15 +36,19 @@ export default function SpotDifference({ difficulty, onComplete, catId = "rehab"
   useEffect(() => {
     const calcSize = () => {
       const w = containerRef.current?.offsetWidth ?? 700;
-      const gap = 10;
-      const vsWidth = 40;
-      const padding = 20;
-      // 사용 가능 너비 = 컨테이너 - VS영역 - 그리드간 gap*2 - 양쪽 패딩 제거(이미 포함)
-      const available = w - vsWidth - padding;
-      // 한쪽 그리드 너비 = (available / 2), 셀 = (그리드너비 - gap*(cols-1)) / cols
-      const gridWidth = available / 2;
-      const computed = Math.floor((gridWidth - gap * (size - 1)) / size);
-      setCellSize(Math.max(70, Math.min(90, computed)));
+      const mobile = window.innerWidth < 768;
+      if (mobile) {
+        // 모바일: 세로 배치, 셀 50px 고정
+        setCellSize(50);
+      } else {
+        const gap = 10;
+        const vsWidth = 40;
+        const padding = 20;
+        const available = w - vsWidth - padding;
+        const gridWidth = available / 2;
+        const computed = Math.floor((gridWidth - gap * (size - 1)) / size);
+        setCellSize(Math.max(70, Math.min(90, computed)));
+      }
     };
     calcSize();
     window.addEventListener("resize", calcSize);
@@ -88,63 +94,94 @@ export default function SpotDifference({ difficulty, onComplete, catId = "rehab"
     }
   };
 
-  const emojiSize = Math.max(36, Math.round(cellSize * 0.48));
+  const emojiSize = isMobile ? 24 : Math.max(36, Math.round(cellSize * 0.48));
+  const gridGap = isMobile ? 4 : 10;
 
-  const renderGrid = (grid: string[], side: string) => (
-    <div style={{
-      display: "grid",
-      gridTemplateColumns: `repeat(${size}, ${cellSize}px)`,
-      gap: 10,
-      flexShrink: 0,
-    }}>
-      {grid.map((emoji, i) => {
-        const isFound = found.has(i);
-        const isWrong = wrongTap?.idx === i && wrongTap?.side === side;
-        return (
-          <div key={i} onClick={() => handleTap(i, side)} style={{
-            width: cellSize, height: cellSize, borderRadius: 16,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: emojiSize, cursor: "pointer", transition: "all 0.2s", position: "relative",
-            background: isFound ? ct.cardBg : isWrong ? "#FFE0E0" : "#fff",
-            border: `2px solid ${isFound ? ct.accent : isWrong ? C.error : ct.pastel}`,
-            boxShadow: isFound ? `0 2px 8px ${ct.pastel}` : "0 1px 4px rgba(0,0,0,0.06)",
-            animation: isFound ? "correctPulse 0.4s ease-out" : isWrong ? "shake 0.3s ease-out" : "none",
-          }}>{emoji}{isFound && <span style={{ position: "absolute", fontSize: 16, top: 4, right: 6 }}>✅</span>}</div>
-        );
-      })}
+  const renderGrid = (grid: string[], side: string, label: string) => (
+    <div style={{ textAlign: "center" }}>
+      {isMobile && (
+        <div style={{
+          fontSize: 13, fontWeight: 700, color: ct.accent,
+          marginBottom: 2,
+        }}>{label}</div>
+      )}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(${size}, ${cellSize}px)`,
+        gap: gridGap,
+        flexShrink: 0,
+      }}>
+        {grid.map((emoji, i) => {
+          const isFound = found.has(i);
+          const isWrong = wrongTap?.idx === i && wrongTap?.side === side;
+          return (
+            <div key={i} onClick={() => handleTap(i, side)} style={{
+              width: cellSize, height: cellSize, borderRadius: isMobile ? 10 : 16,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: emojiSize, cursor: "pointer", transition: "all 0.2s", position: "relative",
+              background: isFound ? ct.cardBg : isWrong ? "#FFE0E0" : "#fff",
+              border: `2px solid ${isFound ? ct.accent : isWrong ? C.error : ct.pastel}`,
+              boxShadow: isFound ? `0 2px 8px ${ct.pastel}` : "0 1px 4px rgba(0,0,0,0.06)",
+              animation: isFound ? "correctPulse 0.4s ease-out" : isWrong ? "shake 0.3s ease-out" : "none",
+            }}>{emoji}{isFound && <span style={{ position: "absolute", fontSize: isMobile ? 12 : 16, top: 2, right: 4 }}>✅</span>}</div>
+          );
+        })}
+      </div>
     </div>
   );
 
   if (done) return <ScoreResult score={calcScore(taps)} accentColor={ct.accent} pastelColor={ct.pastel} />;
 
   return (
-    <div ref={containerRef} style={{ padding: 20, position: "relative" }}>
+    <div ref={containerRef} style={{ padding: isMobile ? 8 : 20, position: "relative" }}>
       <ComboPopup combo={combo} show={showCombo} />
-      <div style={{ textAlign: "center", marginBottom: 16 }}>
+
+      {/* 모바일 태블릿 권장 안내 */}
+      {isMobile && (
         <div style={{
-          display: "inline-flex", alignItems: "center", gap: 10,
-          background: ct.cardBg, padding: "10px 24px", borderRadius: 16,
+          textAlign: "center", marginBottom: 4,
+          fontSize: 12, color: "#888", fontWeight: 500,
+        }}>📱 태블릿에서 더 잘 즐길 수 있어요</div>
+      )}
+
+      {/* 상단 안내 */}
+      <div style={{ textAlign: "center", marginBottom: isMobile ? 6 : 16 }}>
+        <div style={{
+          display: "inline-flex", alignItems: "center", gap: isMobile ? 6 : 10,
+          background: ct.cardBg, padding: isMobile ? "4px 12px" : "10px 24px", borderRadius: isMobile ? 10 : 16,
         }}>
-          <span style={{ fontSize: 18, color: "#3D3D3D", fontWeight: 600 }}>다른 그림을 찾아주세요!</span>
-          <span style={{ fontWeight: 800, color: ct.accent, fontSize: 24 }}>{found.size}/{diffs}</span>
-          {combo >= 2 && <span style={{ fontSize: 18, color: "#FF9F43", fontWeight: 700 }}>🔥 {combo}콤보</span>}
+          <span style={{ fontSize: isMobile ? 14 : 18, color: "#3D3D3D", fontWeight: 600 }}>
+            {isMobile ? "다른 그림 찾기" : "다른 그림을 찾아주세요!"}
+          </span>
+          <span style={{ fontWeight: 800, color: ct.accent, fontSize: isMobile ? 18 : 24 }}>{found.size}/{diffs}</span>
+          {combo >= 2 && <span style={{ fontSize: isMobile ? 14 : 18, color: "#FF9F43", fontWeight: 700 }}>🔥{combo}</span>}
         </div>
       </div>
+
+      {/* 그리드 */}
       <div style={{
         display: "flex",
+        flexDirection: isMobile ? "column" : "row",
         justifyContent: "center",
         alignItems: "center",
-        gap: 12,
+        gap: isMobile ? 2 : 12,
       }}>
-        {renderGrid(leftGrid, "left")}
-        <div style={{
-          width: 48, height: 48, borderRadius: "50%",
-          background: ct.accent, color: "#fff",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 18, fontWeight: 800, flexShrink: 0,
-          boxShadow: `0 2px 8px ${ct.accent}44`,
-        }}>VS</div>
-        {renderGrid(rightGrid, "right")}
+        {renderGrid(leftGrid, "left", "원본")}
+        {isMobile ? (
+          <div style={{
+            width: "60%", height: 2, background: ct.pastel,
+            margin: "2px 0", borderRadius: 1,
+          }} />
+        ) : (
+          <div style={{
+            width: 48, height: 48, borderRadius: "50%",
+            background: ct.accent, color: "#fff",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 18, fontWeight: 800, flexShrink: 0,
+            boxShadow: `0 2px 8px ${ct.accent}44`,
+          }}>VS</div>
+        )}
+        {renderGrid(rightGrid, "right", "비교")}
       </div>
     </div>
   );

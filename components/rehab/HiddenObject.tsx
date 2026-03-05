@@ -6,6 +6,7 @@ import { shuffle, EMOJI_SETS } from "@/lib/gameData";
 import { C, CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
 import ComboPopup from "@/components/common/ComboPopup";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -15,6 +16,7 @@ interface Props {
 
 export default function HiddenObject({ difficulty, onComplete, catId = "rehab" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.rehab;
+  const isMobile = useIsMobile();
   const config: Record<string, { gridSize: number; targets: number }> = { easy: { gridSize: 4, targets: 3 }, medium: { gridSize: 5, targets: 4 }, hard: { gridSize: 6, targets: 5 } };
   const { gridSize, targets } = config[difficulty];
   const [grid, setGrid] = useState<string[]>([]);
@@ -61,8 +63,12 @@ export default function HiddenObject({ difficulty, onComplete, catId = "rehab" }
 
   if (done) return <ScoreResult score={Math.max(0, 100 - mistakes * 15)} accentColor={ct.accent} pastelColor={ct.pastel} />;
 
-  const cellSize = gridSize <= 4 ? 90 : gridSize <= 5 ? 80 : 72;
-  const emojiSize = gridSize <= 4 ? 44 : gridSize <= 5 ? 40 : 36;
+  const cellSize = isMobile
+    ? (gridSize <= 4 ? 64 : gridSize <= 5 ? 56 : 48)
+    : (gridSize <= 4 ? 90 : gridSize <= 5 ? 80 : 72);
+  const emojiSize = isMobile
+    ? (gridSize <= 4 ? 32 : gridSize <= 5 ? 28 : 24)
+    : (gridSize <= 4 ? 44 : gridSize <= 5 ? 40 : 36);
 
   return (
     <div style={{ padding: 20 }}>

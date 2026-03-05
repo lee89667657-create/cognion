@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { playSound } from "@/lib/sounds";
 import { CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -57,6 +58,8 @@ const ITEMS = [
 
 export default function Galaga({ difficulty, onComplete, catId = "leisure" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.leisure;
+  const isMobile = useIsMobile();
+  const scale = isMobile ? 0.8 : 1;
 
   const fireInterval = difficulty === "easy" ? 18 : difficulty === "medium" ? 30 : 42;
 
@@ -427,10 +430,12 @@ export default function Galaga({ difficulty, onComplete, catId = "leisure" }: Pr
 
   const handlePointer = (e: React.PointerEvent | React.TouchEvent) => {
     if (gameOver || !started) return;
+    if ("preventDefault" in e) e.preventDefault();
     const rect = fieldRef.current?.getBoundingClientRect();
     if (!rect) return;
     const clientX = "touches" in e ? e.touches[0].clientX : (e as React.PointerEvent).clientX;
-    g.current.shipX = Math.max(SHIP_W / 2, Math.min(FIELD_W - SHIP_W / 2, clientX - rect.left));
+    const x = (clientX - rect.left) / scale;
+    g.current.shipX = Math.max(SHIP_W / 2, Math.min(FIELD_W - SHIP_W / 2, x));
   };
 
   const calcFinalScore = () => Math.min(100, Math.round(rScore / 10));
@@ -517,6 +522,10 @@ export default function Galaga({ difficulty, onComplete, catId = "leisure" }: Pr
       )}
 
       {/* Game field */}
+      <div style={{
+        width: FIELD_W * scale, height: FIELD_H * scale,
+        margin: "0 auto", overflow: "hidden",
+      }}>
       <div
         ref={fieldRef}
         onPointerMove={handlePointer}
@@ -527,9 +536,10 @@ export default function Galaga({ difficulty, onComplete, catId = "leisure" }: Pr
           width: FIELD_W, height: FIELD_H,
           background: "#1a1a2e",
           borderRadius: 16, overflow: "hidden",
-          margin: "0 auto", position: "relative",
+          position: "relative",
           touchAction: "none", cursor: "crosshair",
           boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+          transform: `scale(${scale})`, transformOrigin: "top left",
         }}
       >
         {/* Scrolling stars */}
@@ -623,6 +633,7 @@ export default function Galaga({ difficulty, onComplete, catId = "leisure" }: Pr
             pointerEvents: "none",
           }}>{rBuff}</div>
         )}
+      </div>
       </div>
 
       <div style={{ textAlign: "center", marginTop: 6, fontSize: 13, color: "#888" }}>

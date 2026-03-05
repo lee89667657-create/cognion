@@ -6,6 +6,7 @@ import { shuffle, MATCH3_THEMES } from "@/lib/gameData";
 import { C, CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
 import ComboPopup from "@/components/common/ComboPopup";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -15,6 +16,7 @@ interface Props {
 
 export default function Match3({ difficulty, onComplete, catId = "rehab" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.rehab;
+  const isMobile = useIsMobile();
   const config: Record<string, { cols: number; rows: number; types: number; time: number }> = {
     easy: { cols: 5, rows: 6, types: 4, time: 90 },
     medium: { cols: 6, rows: 7, types: 5, time: 75 },
@@ -160,8 +162,8 @@ export default function Match3({ difficulty, onComplete, catId = "rehab" }: Prop
     }
   };
 
-  const cellSize = cols <= 5 ? 76 : 66;
-  const emojiSize = cols <= 5 ? 40 : 36;
+  const cellSize = isMobile ? (cols <= 5 ? 54 : 46) : (cols <= 5 ? 76 : 66);
+  const emojiSize = isMobile ? (cols <= 5 ? 30 : 26) : (cols <= 5 ? 40 : 36);
   const timerPercent = (timer / totalTime) * 100;
   const timerColor = timer > totalTime * 0.3 ? C.primary : timer > totalTime * 0.15 ? "#F59E0B" : C.error;
 

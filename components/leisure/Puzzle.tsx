@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { playSound } from "@/lib/sounds";
 import { CAT_THEMES } from "@/lib/colors";
 import ScoreResult from "@/components/common/ScoreResult";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -28,12 +29,14 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function Puzzle({ difficulty, onComplete, catId = "leisure" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.leisure;
-  const config: Record<string, { size: number; cellSize: number }> = {
-    easy: { size: 2, cellSize: 130 },
-    medium: { size: 3, cellSize: 100 },
-    hard: { size: 4, cellSize: 80 },
+  const isMobile = useIsMobile();
+  const config: Record<string, { size: number; cellSize: number; mobileCellSize: number }> = {
+    easy: { size: 2, cellSize: 130, mobileCellSize: 50 },
+    medium: { size: 3, cellSize: 100, mobileCellSize: 50 },
+    hard: { size: 4, cellSize: 80, mobileCellSize: 50 },
   };
-  const { size, cellSize } = config[difficulty];
+  const { size, cellSize: tabletCellSize, mobileCellSize } = config[difficulty];
+  const cellSize = isMobile ? mobileCellSize : tabletCellSize;
   const total = size * size;
 
   const [solution, setSolution] = useState<string[]>([]);
@@ -107,67 +110,80 @@ export default function Puzzle({ difficulty, onComplete, catId = "leisure" }: Pr
     return <ScoreResult score={calcScore()} accentColor={ct.accent} pastelColor={ct.pastel} />;
   }
 
-  const emojiSize = Math.round(cellSize * 0.6);
-  const gap = 6;
+  const emojiSize = isMobile ? 24 : Math.round(cellSize * 0.6);
+  const gap = isMobile ? 4 : 6;
+  const gridPad = isMobile ? 4 : 8;
+  const borderRadius = isMobile ? 8 : 14;
 
   return (
-    <div style={{ padding: 16 }}>
-      {/* Status bar */}
-      <div style={{ textAlign: "center", marginBottom: 14 }}>
-        <div style={{ display: "flex", justifyContent: "center", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+    <div style={{ padding: isMobile ? 8 : 16 }}>
+      {/* 모바일 태블릿 권장 안내 */}
+      {isMobile && (
+        <div style={{
+          textAlign: "center", marginBottom: 4,
+          fontSize: 12, color: "#888", fontWeight: 500,
+        }}>📱 태블릿에서 더 잘 즐길 수 있어요</div>
+      )}
+
+      {/* Status bar + Instruction 한 줄로 */}
+      <div style={{ textAlign: "center", marginBottom: isMobile ? 6 : 14 }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: isMobile ? 8 : 16, alignItems: "center", flexWrap: "wrap" }}>
           <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            background: "#E8F5E9", padding: "8px 20px", borderRadius: 12,
+            display: "inline-flex", alignItems: "center", gap: isMobile ? 4 : 8,
+            background: "#E8F5E9", padding: isMobile ? "4px 10px" : "8px 20px", borderRadius: isMobile ? 8 : 12,
           }}>
-            <span style={{ fontSize: 16, color: "#3D3D3D", fontWeight: 600 }}>완성</span>
-            <span style={{ fontSize: 24, fontWeight: 800, color: "#2D6A4F" }}>{placed}/{total}</span>
+            <span style={{ fontSize: isMobile ? 13 : 16, color: "#3D3D3D", fontWeight: 600 }}>완성</span>
+            <span style={{ fontSize: isMobile ? 16 : 24, fontWeight: 800, color: "#2D6A4F" }}>{placed}/{total}</span>
           </div>
           {mistakes > 0 && (
             <div style={{
-              display: "inline-flex", alignItems: "center", gap: 8,
-              background: "#FFE8E0", padding: "8px 20px", borderRadius: 12,
+              display: "inline-flex", alignItems: "center", gap: isMobile ? 4 : 8,
+              background: "#FFE8E0", padding: isMobile ? "4px 10px" : "8px 20px", borderRadius: isMobile ? 8 : 12,
             }}>
-              <span style={{ fontSize: 16, color: "#3D3D3D", fontWeight: 600 }}>실수</span>
-              <span style={{ fontSize: 24, fontWeight: 800, color: "#E07A5F" }}>{mistakes}</span>
+              <span style={{ fontSize: isMobile ? 13 : 16, color: "#3D3D3D", fontWeight: 600 }}>실수</span>
+              <span style={{ fontSize: isMobile ? 16 : 24, fontWeight: 800, color: "#E07A5F" }}>{mistakes}</span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Instruction */}
-      <div style={{ textAlign: "center", marginBottom: 14 }}>
-        <div style={{
-          display: "inline-block", background: ct.cardBg,
-          padding: "8px 20px", borderRadius: 12,
-          fontSize: 16, fontWeight: 600, color: ct.textDark,
-        }}>
-          {selectedPiece !== null
-            ? "👈 왼쪽 퍼즐 판에서 알맞은 자리를 터치하세요!"
-            : "👉 오른쪽에서 조각을 골라주세요!"}
+      {/* Instruction - 모바일에서 짧게 */}
+      {!isMobile && (
+        <div style={{ textAlign: "center", marginBottom: 14 }}>
+          <div style={{
+            display: "inline-block", background: ct.cardBg,
+            padding: "8px 20px", borderRadius: 12,
+            fontSize: 16, fontWeight: 600, color: ct.textDark,
+          }}>
+            {selectedPiece !== null
+              ? "👈 왼쪽 퍼즐 판에서 알맞은 자리를 터치하세요!"
+              : "👉 오른쪽에서 조각을 골라주세요!"}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Side by side layout */}
+      {/* Layout */}
       <div style={{
         display: "flex",
+        flexDirection: isMobile ? "column" : "row",
         justifyContent: "center",
-        alignItems: "flex-start",
-        gap: 20,
+        alignItems: isMobile ? "center" : "flex-start",
+        gap: isMobile ? 6 : 20,
       }}>
-        {/* Left: Puzzle Board */}
+        {/* Puzzle Board */}
         <div style={{ textAlign: "center" }}>
           <div style={{
             display: "inline-block", background: ct.accent,
-            padding: "4px 16px", borderRadius: 10, marginBottom: 8,
-            fontSize: 15, fontWeight: 700, color: "#fff",
-          }}>퍼즐 판</div>
+            padding: isMobile ? "2px 10px" : "4px 16px", borderRadius: isMobile ? 6 : 10, marginBottom: isMobile ? 4 : 8,
+            fontSize: isMobile ? 12 : 15, fontWeight: 700, color: "#fff",
+          }}>{isMobile && selectedPiece !== null ? "⬇️ 자리를 터치!" : "퍼즐 판"}</div>
           <div style={{
             display: "grid",
             gridTemplateColumns: `repeat(${size}, ${cellSize}px)`,
             gap,
             background: ct.pastel,
-            padding: 8,
-            borderRadius: 16,
+            padding: gridPad,
+            borderRadius: isMobile ? 10 : 16,
           }}>
             {board.map((cell, i) => {
               const isFilled = cell !== null;
@@ -178,7 +194,7 @@ export default function Puzzle({ difficulty, onComplete, catId = "leisure" }: Pr
                   key={i}
                   onClick={() => handleSlotTap(i)}
                   style={{
-                    width: cellSize, height: cellSize, borderRadius: 14,
+                    width: cellSize, height: cellSize, borderRadius,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: emojiSize,
                     background: "#fff",
@@ -208,20 +224,20 @@ export default function Puzzle({ difficulty, onComplete, catId = "leisure" }: Pr
           </div>
         </div>
 
-        {/* Right: Piece Tray as grid */}
+        {/* Piece Tray */}
         <div style={{ textAlign: "center" }}>
           <div style={{
             display: "inline-block", background: ct.cardBg,
-            padding: "4px 16px", borderRadius: 10, marginBottom: 8,
-            fontSize: 15, fontWeight: 700, color: ct.textDark,
-          }}>조각 선택</div>
+            padding: isMobile ? "2px 10px" : "4px 16px", borderRadius: isMobile ? 6 : 10, marginBottom: isMobile ? 4 : 8,
+            fontSize: isMobile ? 12 : 15, fontWeight: 700, color: ct.textDark,
+          }}>{isMobile && selectedPiece === null ? "⬇️ 조각을 골라요!" : "조각 선택"}</div>
           <div style={{
             display: "grid",
             gridTemplateColumns: `repeat(${size}, ${cellSize}px)`,
             gap,
             background: ct.pastel + "66",
-            padding: 8,
-            borderRadius: 16,
+            padding: gridPad,
+            borderRadius: isMobile ? 10 : 16,
           }}>
             {tray.map((piece, i) => {
               const isEmpty = piece === null;
@@ -231,7 +247,7 @@ export default function Puzzle({ difficulty, onComplete, catId = "leisure" }: Pr
                   key={i}
                   onClick={() => handlePieceTap(i)}
                   style={{
-                    width: cellSize, height: cellSize, borderRadius: 14,
+                    width: cellSize, height: cellSize, borderRadius,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: emojiSize,
                     background: isEmpty

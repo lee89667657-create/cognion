@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { playSound } from "@/lib/sounds";
 import { C, CAT_THEMES } from "@/lib/colors";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 interface Props {
   difficulty: string;
@@ -13,6 +14,7 @@ type Cell = "B" | "W" | null;
 
 export default function Omok({ difficulty, catId = "leisure" }: Props) {
   const ct = CAT_THEMES[catId] || CAT_THEMES.leisure;
+  const isMobile = useIsMobile();
   const size = difficulty === "easy" ? 9 : difficulty === "medium" ? 13 : 15;
   const [board, setBoard] = useState<Cell[][]>(() => Array.from({ length: size }, () => Array(size).fill(null)));
   const [isBlack, setIsBlack] = useState(true);
@@ -137,7 +139,9 @@ export default function Omok({ difficulty, catId = "leisure" }: Props) {
     setIsBlack(true); setWinner(null); setLastMove(null); setAiThinking(false);
   };
 
-  const cellSize = size <= 9 ? 56 : size <= 13 ? 42 : 36;
+  const cellSize = isMobile
+    ? (size <= 9 ? 34 : size <= 13 ? 24 : 20)
+    : (size <= 9 ? 56 : size <= 13 ? 42 : 36);
 
   if (mode === null) {
     return (

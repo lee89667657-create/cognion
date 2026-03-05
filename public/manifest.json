@@ -1,0 +1,17 @@
+{
+  "name": "인지온 | 認知ON",
+  "short_name": "인지온",
+  "description": "인지재활 프로그램",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#2D6A4F",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
